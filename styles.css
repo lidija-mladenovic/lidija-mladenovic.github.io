@@ -1,0 +1,312 @@
+/* Lidija Mladenović: ceo izgled je ovde, HTML nosi samo sadržaj.
+   Raspored "zakaži prvo": na telefonu sve bitno staje u jedan ekran, na računaru dve kolone kao Calendly. */
+
+:root {
+  --bg: #f2f3ef;          /* svetla, blago zelenkasto siva */
+  --surface: #ffffff;
+  --ink: #1c2420;         /* tekst */
+  --ink-2: #46514b;       /* sporedni tekst */
+  --muted: #5f6963;       /* oznake, sitno */
+  --line: rgba(28, 36, 32, 0.12);
+  --accent: #2e5a47;      /* tamna zelena, iz biljaka sa fotografije */
+  --accent-hover: #234536;
+  --accent-soft: #e4ebe6; /* sekundarno dugme */
+
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --sans: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --gutter: 16px;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+img { display: block; max-width: 100%; height: auto; }
+
+h1, h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+p { margin: 0; }
+
+a { color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.num { font-variant-numeric: tabular-nums; }
+
+/* Strana */
+
+.page {
+  padding: 24px var(--gutter) 32px;
+}
+
+/* Profil: fotografija, ime, cena i dugmad */
+
+.avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 15%;
+  background: var(--line);
+}
+
+h1 {
+  margin-top: 16px;
+  font-size: 34px;
+  letter-spacing: -0.02em;
+}
+
+.role {
+  margin-top: 8px;
+  color: var(--ink-2);
+}
+
+/* Dva reda: zanimanje, pa mesto. Tačka nikad ne visi na kraju reda. */
+.role span { display: block; }
+
+.session {
+  margin-top: 8px;
+  font-weight: 500;
+}
+
+.actions {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 0 24px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 150ms var(--ease), transform 150ms var(--ease);
+}
+.button:hover { background: var(--accent-hover); }
+.button:active { transform: scale(0.98); }
+
+.button--quiet {
+  min-height: 48px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 16px;
+}
+.button--quiet:hover { background: #d7e1da; }
+
+.phone {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.instagram {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  color: var(--ink-2);
+  font-size: 15px;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+  transition: color 150ms var(--ease), text-decoration-color 150ms var(--ease);
+}
+.instagram:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
+/* Više o meni: zatvoreno dok posetilac ne otvori */
+
+.more {
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.more summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  cursor: pointer;
+  font-weight: 500;
+  list-style: none;
+}
+.more summary::-webkit-details-marker { display: none; }
+
+/* Strelica: okreće se kad je otvoreno. */
+.more summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-right: 1.5px solid var(--ink-2);
+  border-bottom: 1.5px solid var(--ink-2);
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 150ms var(--ease);
+}
+.more[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+
+.more__body {
+  display: grid;
+  gap: 12px;
+  padding: 4px 0 8px;
+  color: var(--ink-2);
+}
+
+.more__lead {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 20px;
+  line-height: 1.45;
+}
+
+.facts {
+  display: grid;
+  gap: 12px;
+  margin: 8px 0 0;
+}
+
+.facts > div {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.facts dt {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.facts dd { margin: 0; color: var(--ink); }
+.facts dd + dd { margin-top: 4px; }
+
+.facts a {
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+}
+.facts a:hover { text-decoration-color: currentColor; }
+
+/* Kalendar (mesto za Google ugrađivanje) */
+
+.calendar {
+  margin-top: 32px;
+}
+
+h2 {
+  font-size: 24px;
+  margin-bottom: 16px;
+}
+
+.calendar__slot {
+  display: grid;
+  place-items: center;
+  min-height: 320px;
+  padding: 24px;
+  border: 1px dashed rgba(28, 36, 32, 0.24);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Napomena za hitne slučajeve: uvek vidljiva u podnožju, mirno, bez upozoravajućih boja. */
+.urgent {
+  margin-top: 32px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+.copyright {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* Računar: kartica sa dve kolone, levo profil, desno kalendar */
+
+@media (min-width: 880px) {
+  .page {
+    display: grid;
+    place-content: center;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 48px 32px;
+  }
+
+  .booking-card {
+    display: grid;
+    grid-template-columns: 380px minmax(0, 1fr);
+    width: min(1040px, 100%);
+    background: var(--surface);
+    border-radius: 16px;
+    box-shadow: 0 1px 2px rgba(28, 36, 32, 0.06), 0 8px 24px rgba(28, 36, 32, 0.06);
+  }
+
+  .profile {
+    padding: 40px;
+    border-right: 1px solid var(--line);
+  }
+
+  .avatar { width: 96px; height: 96px; }
+
+  h1 { font-size: 36px; }
+
+  .calendar {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 40px;
+  }
+
+  .calendar__slot {
+    flex: 1;
+    min-height: 480px;
+    background: var(--bg);
+  }
+
+  .urgent {
+    margin-top: 24px;
+    padding: 0;
+    background: none;
+    text-align: center;
+  }
+
+  .copyright { text-align: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
