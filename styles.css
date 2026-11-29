@@ -439,7 +439,7 @@ html:has(.sheet[open]) { overflow: hidden; }
   font-size: 13px;
   text-align: center;
 }
-.cal[aria-busy="true"] .cal__grid { opacity: 0.5; }
+.cal__grid { position: relative; }
 
 .day {
   position: relative;
@@ -509,12 +509,30 @@ html:has(.sheet[open]) { overflow: hidden; }
   color: var(--accent);
 }
 
-.skel {
-  border-color: transparent;
-  background: linear-gradient(90deg, var(--accent-soft) 30%, #f1f4f2 50%, var(--accent-soft) 70%) 0 0 / 300% 100%;
-  animation: skel 1.4s linear infinite;
+/* Krug dok se termini učitavaju: preko meseca i umesto vremena */
+.spinner {
+  display: block;
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--accent-soft);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
 }
-@keyframes skel { to { background-position: -150% 0; } }
+.spinner--over {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: -14px 0 0 -14px;
+}
+.cal[aria-busy="true"] .day { opacity: 0.2; }
+.times .spinner {
+  grid-column: 1 / -1;
+  justify-self: center;
+  margin: 10px 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { from { opacity: 0.25; } to { opacity: 0.8; } }
 
 .sheet__msg { display: grid; gap: 12px; }
 .sheet__msg:not(:empty) { margin-top: 20px; }
@@ -675,4 +693,9 @@ button.button[disabled] { opacity: 0.7; cursor: progress; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
+  /* Krug se ne vrti, samo tiho treperi. */
+  .spinner {
+    border-color: var(--accent);
+    animation: pulse 1.2s ease-in-out infinite alternate !important;
+  }
 }

@@ -76,50 +76,68 @@
     msg.innerHTML = html;
   }
 
+  const lastMonth = () => addMonth(firstMonth(), MONTHS_AHEAD);
+
+  // Jedan zahtev po mesecu: isti mesec dok se učitava deli isti promise.
+  const pending = {};
+  function fetchMonth(ym) {
+    if (months[ym]) return Promise.resolve();
+    if (!pending[ym]) {
+      const t = today();
+      pending[ym] = api(
+        `slots?eventTypeSlug=${EVENT}&username=${USER}&start=${ym === t.slice(0, 7) ? t : ym + "-01"}` +
+          `&end=${ym}-${lastDay(ym)}&timeZone=${TZ}`,
+        {},
+        "2024-09-04"
+      )
+        .then((data) => {
+          // Samo očekivani oblik ide u HTML.
+          const clean = {};
+          for (const [key, list] of Object.entries(data)) {
+            const ok = /^\d{4}-\d\d-\d\d$/.test(key) && Array.isArray(list)
+              ? list.filter((s) => s && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?[+-]\d\d:\d\d$/.test(s.start)).map((s) => s.start)
+              : [];
+            if (ok.length) clean[key] = ok;
+          }
+          months[ym] = clean;
+        })
+        .finally(() => delete pending[ym]);
+    }
+    return pending[ym];
+  }
+  const prefetch = (ym) => {
+    if (ym <= lastMonth()) fetchMonth(ym).catch(() => {}); // greška se prikaže tek kad posetilac otvori taj mesec
+  };
+
   // auto: pri otvaranju, ako u mesecu nema termina, sam prelazi na sledeći.
   async function load(ym, auto) {
     const id = ++request;
     view = ym;
     msg.innerHTML = "";
-    renderGrid();
     if (months[ym]) return showMonth(auto);
-    timesLabel.textContent = "";
-    times.innerHTML = '<span class="time skel"></span>'.repeat(8);
+    renderGrid(true);
+    timesLabel.textContent = "Učitavam slobodne termine…";
+    times.innerHTML = '<span class="spinner" aria-hidden="true"></span>';
     cal.setAttribute("aria-busy", "true");
     try {
-      const t = today();
-      const data = await api(
-        `slots?eventTypeSlug=${EVENT}&username=${USER}&start=${ym === t.slice(0, 7) ? t : ym + "-01"}` +
-          `&end=${ym}-${lastDay(ym)}&timeZone=${TZ}`,
-        {},
-        "2024-09-04"
-      );
-      if (id !== request) return;
-      // Samo očekivani oblik ide u HTML.
-      const clean = {};
-      for (const [key, list] of Object.entries(data)) {
-        const ok = /^\d{4}-\d\d-\d\d$/.test(key) && Array.isArray(list)
-          ? list.filter((s) => s && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?[+-]\d\d:\d\d$/.test(s.start)).map((s) => s.start)
-          : [];
-        if (ok.length) clean[key] = ok;
-      }
-      months[ym] = clean;
-      showMonth(auto);
+      await fetchMonth(ym);
+      if (id === request) showMonth(auto);
     } catch {
       if (id !== request) return;
+      cal.removeAttribute("aria-busy");
       clearTimes(`<p>Termini trenutno ne mogu da se učitaju.</p>
         <button class="button button--quiet" type="button" data-retry>Pokušajte ponovo</button>
         <p class="fallback">Ili zakažite na ${CAL}, ili pozovite ${PHONE}.</p>`);
-    } finally {
-      if (id === request) cal.removeAttribute("aria-busy");
     }
   }
 
   function showMonth(auto) {
+    cal.removeAttribute("aria-busy");
     renderGrid();
+    prefetch(addMonth(view, 1)); // strelica "sledeći" je onda trenutna
     const keys = Object.keys(months[view]).sort();
     if (keys.length) return pickDay(keys.includes(day) ? day : keys[0]);
-    const more = view < addMonth(firstMonth(), MONTHS_AHEAD);
+    const more = view < lastMonth();
     if (auto && more) return load(addMonth(view, 1), true);
     clearTimes(more
       ? `<p>U ovom mesecu nema slobodnih termina. Pogledajte sledeći mesec ili pozovite ${PHONE}.</p>`
@@ -127,7 +145,8 @@
   }
 
   // Mesec od ponedeljka; dani bez termina i prošli dani su samo broj (nisu dugmad).
-  function renderGrid() {
+  // loading: okvir meseca odmah, krug preko njega dok termini ne stignu.
+  function renderGrid(loading) {
     const [y, m] = view.split("-").map(Number);
     const free = months[view] || {};
     const t = today();
@@ -139,10 +158,10 @@
         ? `<button class="day${cls}" type="button" data-day="${key}" aria-pressed="${key === day}" aria-label="${longDate(key)}">${d}</button>`
         : `<span class="day is-off${cls}" aria-hidden="true">${d}</span>`;
     }
-    days.innerHTML = html;
+    days.innerHTML = html + (loading ? '<span class="spinner spinner--over" aria-hidden="true"></span>' : "");
     monthLabel.textContent = `${MON_NOM[m - 1]} ${y}`;
     prev.disabled = view <= firstMonth();
-    next.disabled = view >= addMonth(firstMonth(), MONTHS_AHEAD);
+    next.disabled = view >= lastMonth();
   }
 
   function pickDay(key) {
@@ -169,7 +188,20 @@
     if (dialog.dataset.at !== "form") show("pick");
     dialog.showModal();
     title.focus();
-    if (Date.now() - loadedAt > 5 * 60e3) reload(firstMonth());
+    const stale = Date.now() - loadedAt > 5 * 60e3;
+    if (stale) {
+      months = {};
+      loadedAt = Date.now();
+    }
+    if (stale || !view) load(firstMonth(), true);
+  });
+
+  // Termini tekućeg meseca se učitavaju u pozadini posle prikaza strane, pa se panel otvara već popunjen.
+  addEventListener("load", () => {
+    (window.requestIdleCallback || ((f) => setTimeout(f, 1000)))(() => {
+      loadedAt = Date.now();
+      fetchMonth(firstMonth()).then(() => prefetch(addMonth(firstMonth(), 1)), () => {});
+    }, { timeout: 2000 });
   });
 
   // Sveži termini: posle 5 min, posle rezervacije i posle greške pri zakazivanju.
