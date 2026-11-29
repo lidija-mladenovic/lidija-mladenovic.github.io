@@ -23,7 +23,10 @@
 *::before,
 *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent; /* bez sivog bloka pri tapu (npr. "Više o meni"); tastatura i dalje ima :focus-visible */
+}
 
 body {
   margin: 0;
@@ -36,6 +39,8 @@ body {
 }
 
 img { display: block; max-width: 100%; height: auto; }
+
+[hidden] { display: none !important; } /* inače display: grid u klasama poništi hidden */
 
 h1 {
   margin: 0;
@@ -95,6 +100,26 @@ h1 {
 /* Lomi se samo između delova, tačka ide na početak novog reda. */
 .session span { white-space: nowrap; }
 
+.place { margin-top: 4px; }
+.place a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  color: var(--ink-2);
+  font-size: 15px;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+}
+.place a:hover { color: var(--ink); text-decoration-color: currentColor; }
+.place svg {
+  flex: none;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+}
+
 .actions {
   display: grid;
   gap: 12px;
@@ -131,6 +156,28 @@ h1 {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+
+/* Poruka na isti broj: tiši red ispod "Pozovi" */
+.messages {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+.messages a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 150ms var(--ease);
+}
+.messages a:hover { background: var(--accent-soft); }
 
 .instagram {
   display: inline-flex;
@@ -228,6 +275,8 @@ h1 {
   color: var(--ink-2);
   font-size: 15px;
 }
+/* Dva reda na svakoj širini: 194, pa Centar Srce. */
+.urgent span { display: block; }
 .urgent a {
   padding: 12px 2px; /* veća meta za prst, ne menja visinu reda */
   color: var(--ink);
@@ -280,6 +329,350 @@ h1 {
   .copyright { text-align: center; }
 }
 
+/* Zakazivanje (booking.js): na telefonu panel odozdo, na računaru prozor u sredini */
+
+html:has(.sheet[open]) { overflow: hidden; }
+
+.sheet {
+  width: 100%;
+  max-width: 100%;
+  max-height: 92vh;
+  max-height: 92dvh;
+  margin: auto 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 20px 20px 0 0;
+  background: var(--surface);
+  color: var(--ink);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.sheet[open] { animation: sheet-up 320ms var(--ease); }
+.sheet::backdrop { background: rgba(28, 36, 32, 0.45); }
+
+@keyframes sheet-up { from { transform: translateY(32px); opacity: 0; } }
+
+.sheet__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 8px 4px 20px;
+  background: var(--surface);
+}
+.sheet__head h2 {
+  flex: 1;
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.sheet__head h2:focus { outline: none; }
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.sheet__head .icon-btn:first-child { margin-left: -12px; }
+.icon-btn:hover { background: var(--bg); color: var(--ink); }
+.icon-btn svg,
+.result__icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sheet__body {
+  padding: 4px 20px 24px;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+
+.sheet__note {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* Kalendar: ceo mesec, nedelja počinje ponedeljkom, 7 jednakih kolona */
+.cal { margin-top: 12px; }
+
+.cal__head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: -10px;
+}
+.cal__month {
+  flex: 1;
+  font-family: var(--serif);
+  font-size: 21px;
+}
+.cal__head .icon-btn:disabled {
+  opacity: 0.3;
+  background: none;
+  cursor: default;
+}
+
+.cal__wd,
+.cal__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.cal__wd {
+  margin-top: 4px;
+  padding: 6px 0;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+.cal[aria-busy="true"] .cal__grid { opacity: 0.5; }
+
+.day {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: 600 16px var(--sans);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease);
+}
+.day:hover { background: #d3dfd7; }
+.day.is-off {
+  background: none;
+  color: var(--muted);
+  font-weight: 400;
+  opacity: 0.55;
+  cursor: default;
+}
+/* Danas: tačkica ispod broja */
+.day.is-today::after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.day[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.times__label {
+  margin-top: 20px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+.times__label:empty { display: none; }
+
+.times {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.time {
+  display: block;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 16px var(--sans);
+  cursor: pointer;
+  transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
+}
+.time:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.skel {
+  border-color: transparent;
+  background: linear-gradient(90deg, var(--accent-soft) 30%, #f1f4f2 50%, var(--accent-soft) 70%) 0 0 / 300% 100%;
+  animation: skel 1.4s linear infinite;
+}
+@keyframes skel { to { background-position: -150% 0; } }
+
+.sheet__msg { display: grid; gap: 12px; }
+.sheet__msg:not(:empty) { margin-top: 20px; }
+.sheet__msg a,
+.fallback a {
+  color: var(--ink);
+  font-weight: 500;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+}
+
+.fallback {
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+/* Forma */
+.form { display: grid; gap: 16px; }
+
+.chosen {
+  font-family: var(--serif);
+  font-size: 21px;
+  line-height: 1.3;
+}
+.chosen::first-letter { text-transform: uppercase; }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.field label,
+.field legend {
+  padding: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+.field legend { margin-bottom: 6px; }
+.opt { color: var(--muted); font-weight: 400; }
+
+.field input,
+.field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1px solid rgba(28, 36, 32, 0.22);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px; /* manje od 16px: iOS zumira stranu pri kucanju */
+  transition: border-color 150ms var(--ease);
+}
+.field textarea { resize: vertical; }
+.field input:focus,
+.field textarea:focus {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+.field [aria-invalid="true"] { border-color: #a3322b; }
+
+.field__err {
+  color: #a3322b;
+  font-size: 14px;
+}
+.field__err:empty { display: none; }
+
+.mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.mode label {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 60px;
+  border: 1px solid rgba(28, 36, 32, 0.22);
+  border-radius: 12px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease);
+}
+.mode label span { color: var(--muted); font-size: 14px; font-weight: 400; }
+/* Pravi radio je preko cele kartice, providan: ostaje dostupan tastaturi i čitačima. */
+.mode input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.mode label:has(:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.mode label:has(:checked) span { color: var(--accent); }
+.mode label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.mode__place {
+  display: none;
+  margin-top: 4px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+.field:has([value="uzivo"]:checked) .mode__place { display: block; }
+
+button.button {
+  width: 100%;
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+button.button[disabled] { opacity: 0.7; cursor: progress; }
+
+/* Uspeh i greška */
+.result {
+  display: grid;
+  gap: 12px;
+  padding-top: 12px;
+  color: var(--ink-2);
+}
+.result .button { margin-top: 12px; }
+.result__icon {
+  width: 56px;
+  height: 56px;
+  padding: 14px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  stroke-width: 2.2;
+}
+.result .chosen { color: var(--ink); }
+
+@media (min-width: 640px) {
+  .sheet {
+    width: min(480px, calc(100% - 32px));
+    max-height: min(760px, 90vh);
+    margin: auto;
+    border-radius: 16px;
+    box-shadow: 0 16px 48px rgba(28, 36, 32, 0.18);
+  }
+  .sheet[open] { animation-name: sheet-in; }
+  .sheet__head { padding: 20px 16px 4px 28px; }
+  .sheet__body { padding: 4px 28px 28px; }
+  .day { height: 48px; }
+}
+@keyframes sheet-in { from { transform: translateY(8px) scale(0.98); opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+  * { transition: none !important; animation: none !important; }
 }

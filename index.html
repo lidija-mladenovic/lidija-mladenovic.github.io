@@ -26,12 +26,18 @@
         <h1 id="ime">Lidija Mladenović</h1>
         <p class="role"><span>Psihoterapeutski savetnik</span> <span>Beograd · online ili uživo</span></p>
         <p class="session num"><span>60 min</span> <span>· online 2.800 din</span> <span>· uživo 3.500 din</span></p>
+        <p class="place"><a href="https://www.google.com/maps/search/?api=1&amp;query=Gandijeva+187%2C+Beograd+11070" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg>Uživo: Gandijeva 187, Beograd</a></p>
 
         <div class="actions">
           <a class="button" id="zakazi" href="https://cal.com/lidija-perisic-ps0lhy/google-calendar" target="_blank" rel="noopener"
-             data-cal-link="lidija-perisic-ps0lhy/google-calendar" data-cal-namespace="lidija"
-             data-cal-config='{"layout":"month_view","theme":"light"}'>Zakaži termin</a>
+             aria-haspopup="dialog">Zakaži termin</a>
           <a class="button button--quiet" href="tel:+381653351315">Pozovi <span class="phone">+381 65 335 1315</span></a>
+        </div>
+
+        <div class="messages" role="group" aria-label="Poruka na broj +381 65 335 1315">
+          <a href="sms:+381653351315">SMS</a>
+          <a href="https://wa.me/381653351315" rel="noopener">WhatsApp</a>
+          <a href="viber://chat?number=%2B381653351315">Viber</a>
         </div>
 
         <a class="instagram" href="https://www.instagram.com/psihoterapija_sa_lidijom" rel="noopener">@psihoterapija_sa_lidijom na Instagramu</a>
@@ -72,19 +78,87 @@
       </section>
 
     </div>
-    <p class="urgent">U hitnim slučajevima pozovite <a href="tel:194">194</a>. Centar&nbsp;Srce: <a href="tel:0800300303">0800&nbsp;300&nbsp;303</a>.</p>
+    <p class="urgent"><span>U hitnim slučajevima pozovite <a href="tel:194">194</a>.</span> <span>Centar&nbsp;Srce: <a href="tel:0800300303">0800&nbsp;300&nbsp;303</a>.</span></p>
     <p class="copyright">© 2026 Lidija Mladenović</p>
   </main>
 
-  <!-- Cal.com zvanični embed (popup na klik). Bez JS ili dok se embed.js ne učita, dugme otvara cal.com u novom tabu. -->
-  <script>
-    (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
-    Cal("init", "lidija", { origin: "https://app.cal.com" });
-    Cal.ns.lidija("ui", { cssVarsPerTheme: { light: { "cal-brand": "#2e5a47" } }, hideEventTypeDetails: false, layout: "month_view" });
-    // Cal.instance postoji tek kad se embed.js učita; tada embed otvara prozor, pa ovde gasimo novi tab.
-    document.getElementById("zakazi").addEventListener("click", function (e) {
-      if (window.Cal && Cal.instance) e.preventDefault();
-    });
-  </script>
+  <!-- Zakazivanje u našem prozoru (booking.js, Cal.com API u pozadini). Bez JS dugme otvara cal.com u novom tabu. -->
+  <dialog class="sheet" id="termin" aria-labelledby="termin-naslov">
+    <div class="sheet__head">
+      <button class="icon-btn" type="button" id="termin-nazad" aria-label="Nazad na termine" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h2 id="termin-naslov" tabindex="-1">Izaberite termin</h2>
+      <button class="icon-btn" type="button" id="termin-zatvori" aria-label="Zatvori">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <section class="sheet__body" data-step="pick">
+      <p class="sheet__note">Seansa traje 60 minuta. Vreme je po Beogradu.</p>
+      <div class="cal" id="kalendar">
+        <div class="cal__head">
+          <p class="cal__month" id="mesec" aria-live="polite"></p>
+          <button class="icon-btn" type="button" id="mesec-pre" aria-label="Prethodni mesec">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <button class="icon-btn" type="button" id="mesec-posle" aria-label="Sledeći mesec">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+        <div class="cal__wd" aria-hidden="true"><span>pon</span><span>uto</span><span>sre</span><span>čet</span><span>pet</span><span>sub</span><span>ned</span></div>
+        <div class="cal__grid" id="dani" role="group" aria-labelledby="mesec"></div>
+      </div>
+      <p class="times__label" id="vremena-naslov"></p>
+      <div class="times" id="vremena" role="group" aria-labelledby="vremena-naslov"></div>
+      <div class="sheet__msg" id="poruka" role="status"></div>
+    </section>
+
+    <form class="sheet__body form" data-step="form" id="podaci" novalidate hidden>
+      <p class="chosen" id="izabrano"></p>
+      <div class="field">
+        <label for="f-ime">Ime i prezime</label>
+        <input id="f-ime" name="ime" autocomplete="name" aria-describedby="e-ime" required>
+        <p class="field__err" id="e-ime"></p>
+      </div>
+      <div class="field">
+        <label for="f-mejl">Mejl</label>
+        <input id="f-mejl" name="mejl" type="email" inputmode="email" autocomplete="email" aria-describedby="e-mejl" required>
+        <p class="field__err" id="e-mejl"></p>
+      </div>
+      <div class="field">
+        <label for="f-telefon">Telefon <span class="opt">(opciono)</span></label>
+        <input id="f-telefon" name="telefon" type="tel" autocomplete="tel">
+      </div>
+      <fieldset class="field">
+        <legend>Način</legend>
+        <div class="mode">
+          <label><input type="radio" name="nacin" value="online" aria-describedby="e-nacin" required> Online <span class="num">2.800 din</span></label>
+          <label><input type="radio" name="nacin" value="uzivo" aria-describedby="e-nacin"> Uživo <span class="num">3.500 din</span></label>
+        </div>
+        <p class="mode__place">Gandijeva 187, Beograd</p>
+        <p class="field__err" id="e-nacin"></p>
+      </fieldset>
+      <div class="field">
+        <label for="f-napomena">Napomena <span class="opt">(opciono)</span></label>
+        <textarea id="f-napomena" name="napomena" rows="2"></textarea>
+      </div>
+      <button class="button" type="submit">Potvrdi termin</button>
+    </form>
+
+    <section class="sheet__body result" data-step="done" hidden>
+      <svg class="result__icon" aria-hidden="true" viewBox="0 0 24 24" width="28" height="28"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      <p class="chosen" id="zakazano"></p>
+      <p>Potvrda stiže na mejl.</p>
+      <button class="button button--quiet" type="button" data-close>Zatvori</button>
+    </section>
+
+    <section class="sheet__body result" data-step="fail" hidden>
+      <p id="greska"></p>
+      <button class="button" type="button" id="drugi">Izaberite drugi termin</button>
+      <p class="fallback">Ili zakažite na <a href="https://cal.com/lidija-perisic-ps0lhy/google-calendar" target="_blank" rel="noopener">Cal.com stranici</a>, ili pozovite <a href="tel:+381653351315">+381&nbsp;65&nbsp;335&nbsp;1315</a>.</p>
+    </section>
+  </dialog>
+  <script src="booking.js" defer></script>
 </body>
 </html>
