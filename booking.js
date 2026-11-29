@@ -158,10 +158,16 @@
         ? `<button class="day${cls}" type="button" data-day="${key}" aria-pressed="${key === day}" aria-label="${longDate(key)}">${d}</button>`
         : `<span class="day is-off${cls}" aria-hidden="true">${d}</span>`;
     }
+    // Uvek 6 nedelja (42 polja): mesec od 5 i od 6 redova iste visine, pa se ništa ispod ne pomera.
+    html += "<span></span>".repeat(42 - (html.match(/<(span|button)/g).length));
     days.innerHTML = html + (loading ? '<span class="spinner spinner--over" aria-hidden="true"></span>' : "");
     monthLabel.textContent = `${MON_NOM[m - 1]} ${y}`;
+    const focused = document.activeElement;
     prev.disabled = view <= firstMonth();
     next.disabled = view >= lastMonth();
+    // Ugašeno dugme gubi fokus (ode na body); vrati ga na drugu strelicu, bez skrolovanja.
+    if (focused === prev && prev.disabled) next.focus({ preventScroll: true });
+    if (focused === next && next.disabled) prev.focus({ preventScroll: true });
   }
 
   function pickDay(key) {
