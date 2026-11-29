@@ -92,6 +92,9 @@ h1 {
   font-weight: 500;
 }
 
+/* Lomi se samo između delova, tačka ide na početak novog reda. */
+.session span { white-space: nowrap; }
+
 .actions {
   display: grid;
   gap: 12px;
@@ -216,21 +219,6 @@ h1 {
 }
 .facts a:hover { text-decoration-color: currentColor; }
 
-/* Privremena poruka "zakazivanje uskoro": skrivena dok se ne tapne "Zakaži termin" (#zakazivanje, bez JS). */
-.soon {
-  display: none;
-  padding: 12px 16px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 15px;
-  scroll-margin-top: 40vh; /* posle tapa dugme ostaje na ekranu, poruka ne skoči na vrh */
-}
-.soon:target { display: block; }
-.soon:focus { outline: none; }
-.soon a { text-underline-offset: 4px; }
-
 /* Napomena za hitne slučajeve: uvek vidljiva u podnožju, mirno, bez upozoravajućih boja. */
 .urgent {
   margin-top: 32px;
@@ -281,8 +269,6 @@ h1 {
   .avatar { width: 96px; height: 96px; }
 
   h1 { font-size: 36px; }
-
-  .soon { background: var(--bg); }
 
   .urgent {
     margin-top: 24px;
