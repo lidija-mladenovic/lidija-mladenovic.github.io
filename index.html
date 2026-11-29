@@ -28,7 +28,9 @@
         <p class="session num"><span>60 min</span> <span>· online 2.800 din</span> <span>· uživo 3.500 din</span></p>
 
         <div class="actions">
-          <a class="button" href="https://cal.com/lidija-perisic-ps0lhy/google-calendar" target="_blank" rel="noopener">Zakaži termin</a>
+          <a class="button" id="zakazi" href="https://cal.com/lidija-perisic-ps0lhy/google-calendar" target="_blank" rel="noopener"
+             data-cal-link="lidija-perisic-ps0lhy/google-calendar" data-cal-namespace="lidija"
+             data-cal-config='{"layout":"month_view","theme":"light"}'>Zakaži termin</a>
           <a class="button button--quiet" href="tel:+381653351315">Pozovi <span class="phone">+381 65 335 1315</span></a>
         </div>
 
@@ -73,5 +75,16 @@
     <p class="urgent">U hitnim slučajevima pozovite <a href="tel:194">194</a>. Centar&nbsp;Srce: <a href="tel:0800300303">0800&nbsp;300&nbsp;303</a>.</p>
     <p class="copyright">© 2026 Lidija Mladenović</p>
   </main>
+
+  <!-- Cal.com zvanični embed (popup na klik). Bez JS ili dok se embed.js ne učita, dugme otvara cal.com u novom tabu. -->
+  <script>
+    (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
+    Cal("init", "lidija", { origin: "https://app.cal.com" });
+    Cal.ns.lidija("ui", { cssVarsPerTheme: { light: { "cal-brand": "#2e5a47" } }, hideEventTypeDetails: false, layout: "month_view" });
+    // Cal.instance postoji tek kad se embed.js učita; tada embed otvara prozor, pa ovde gasimo novi tab.
+    document.getElementById("zakazi").addEventListener("click", function (e) {
+      if (window.Cal && Cal.instance) e.preventDefault();
+    });
+  </script>
 </body>
 </html>
