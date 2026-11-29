@@ -240,6 +240,15 @@ h1 {
   color: var(--ink-2);
   font-size: 15px;
 }
+.urgent a {
+  padding: 12px 2px; /* veća meta za prst, ne menja visinu reda */
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+  white-space: nowrap;
+}
+.urgent a:hover { text-decoration-color: currentColor; }
 
 .copyright {
   margin-top: 16px;
