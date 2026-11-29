@@ -29,10 +29,12 @@
         <p class="session num">60 min · 3.500 din</p>
 
         <div class="actions">
-          <!-- TODO: Google Calendar booking link -->
-          <a class="button" href="#">Zakaži termin</a>
+          <!-- TODO: href = Google Calendar booking link (otvara se u novom tabu, target="_blank" rel="noopener") -->
+          <a class="button" href="#zakazivanje">Zakaži termin</a>
+          <!-- Privremeno, dok nema booking linka: kad link stigne obrisati ovaj blok i .soon u styles.css -->
+          <p class="soon" id="zakazivanje" tabindex="-1">Online zakazivanje uskoro. Do tada pozovite ili pišite na <a href="https://www.instagram.com/psihoterapija_sa_lidijom" rel="noopener">Instagramu</a>.</p>
           <!-- TODO: pravi broj (onda href="tel:+381...") -->
-          <a class="button button--quiet" href="#">Pozovi <span class="phone">+381 6X XXX XXXX</span></a>
+          <a class="button button--quiet">Pozovi <span class="phone">+381 6X XXX XXXX</span></a>
         </div>
 
         <a class="instagram" href="https://www.instagram.com/psihoterapija_sa_lidijom" rel="noopener">@psihoterapija_sa_lidijom na Instagramu</a>
@@ -70,17 +72,6 @@
             </dl>
           </div>
         </details>
-      </section>
-
-      <section class="calendar" id="zakazivanje" aria-labelledby="termin">
-        <h2 id="termin">Izaberite termin</h2>
-        <!-- TODO: Google Calendar booking iframe/link
-             Google Calendar > Appointment schedule > Share > Website embed, npr.:
-             <iframe src="https://calendar.google.com/calendar/appointments/schedules/...?gv=true"
-                     title="Slobodni termini" style="border:0" width="100%" height="600"></iframe> -->
-        <div class="calendar__slot">
-          <p>Ovde će se pojaviti kalendar sa slobodnim terminima.</p>
-        </div>
       </section>
 
     </div>
